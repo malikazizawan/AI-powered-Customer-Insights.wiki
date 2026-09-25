@@ -255,50 +255,6 @@ This project implements an end-to-end data intelligence ecosystem in Microsoft A
   <img src="https://raw.githubusercontent.com/malikazizawan/AI-powered-Customer-Insights/main/architecture.png" alt="AI-Powered Customer Insights with Databricks Architecture" width="100%" />
 </p>
 
-```mermaid
-flowchart TD
-    subgraph S1["1. Ingestion Layer (Azure SQL + ADF)"]
-        SQL["Azure SQL Database<br/>(214,000+ Records)"]
-        WM["dbo.watermark_table<br/>(High-Watermark Tracking)"]
-        ADF["Azure Data Factory<br/>(10-Min Trigger: tr_ingest_every_10_minutes)"]
-        SQL -->|Slice TOP 1000| ADF
-        WM -.->|Check last_row_id| ADF
-        ADF -.->|dbo.sp_update_watermark| WM
-    end
-
-    subgraph S2["2. Cloud Storage (ADLS Gen2)"]
-        ADLS[("ADLS Gen2: raw/<br/>Unity Catalog External Location")]
-        ADF -->|Write Quoted CSV Batches| ADLS
-    end
-
-    subgraph S3["3. Medallion Lakehouse Processing (Databricks)"]
-        BRONZE["Bronze Layer (Delta Lake)<br/>read_files with multiLine=true<br/>Delta MERGE on row_id"]
-        SILVER["Silver Layer (Delta Lake)<br/>Type Casting, Cleansing, Deduplication"]
-        GOLD["Gold Analytical Marts (Delta Lake)<br/>• gold_orders_summary<br/>• gold_review_summary<br/>• gold_ticket_summary<br/>• gold_returns_summary<br/>• gold_customer_360"]
-        
-        ADLS -->|Micro-Batch Trigger| BRONZE
-        BRONZE --> SILVER
-        SILVER --> GOLD
-    end
-
-    subgraph S4["4. Advanced AI & Machine Learning"]
-        NLP["In-Engine Sentiment & NLP<br/>(gold_review_sentiment)"]
-        ML["Predictive MLlib Pipeline<br/>Logistic Regression (AUC=0.892)<br/>(gold_predictive_return_risk)"]
-        GENAI["Azure OpenAI Customer Care<br/>Personalized Resolution & Goodwill Vouchers<br/>(gold_ai_customer_care_responses)"]
-        
-        GOLD --> NLP
-        GOLD --> ML
-        NLP --> GENAI
-    end
-
-    subgraph S5["5. Executive Consumption Layer"]
-        BI["Databricks AI/BI Lakeview Cockpit<br/>Executive Operational Dashboard"]
-        GOLD --> BI
-        ML --> BI
-        GENAI --> BI
-    end
-```
-
 ---
 
 ## 11. End-to-End Data Flow
