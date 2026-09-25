@@ -251,6 +251,10 @@ This project implements an end-to-end data intelligence ecosystem in Microsoft A
 
 ## 10. Proposed Architecture Blueprint
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/malikazizawan/AI-powered-Customer-Insights/main/architecture.png" alt="AI-Powered Customer Insights with Databricks Architecture" width="100%" />
+</p>
+
 ```mermaid
 flowchart TD
     subgraph S1["1. Ingestion Layer (Azure SQL + ADF)"]
